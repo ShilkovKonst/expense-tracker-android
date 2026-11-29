@@ -1,10 +1,20 @@
 package com.spendobserver.ui.stats
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,6 +32,8 @@ import androidx.compose.foundation.verticalScroll
 import com.spendobserver.ui.common.AppTopBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -45,7 +57,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -53,10 +64,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -107,15 +120,12 @@ fun StatsScreen(
     Scaffold(
         modifier = modifier,
         topBar = {
-            // Laid out like the record list's bar beside it: a title with a subtitle line
-            // (here the way back up the periods), the one control in the right corner.
+            // As tall as the record list's two-line bar beside it, the one control in the
+            // right corner. The way back up the periods sits above the chart instead.
             val current = state
             AppTopBar(
                 title = {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(stringResource(R.string.stats_title), maxLines = 1)
-                        if (current != null) Breadcrumbs(current.period, onSelect = viewModel::setPeriod)
-                    }
+                    Text(stringResource(R.string.stats_title), maxLines = 1)
                 },
                 navigationIcon = {
                     if (onBackClick != null) BackButton(onClick = onBackClick)
@@ -173,6 +183,7 @@ fun StatsScreen(
                 }
                 SummaryCard(current.type, current.subject, current.stats)
                 MetricToggle(metric, onSelect = viewModel::setMetric)
+                Breadcrumbs(current.period, onSelect = viewModel::setPeriod)
                 StatsChart(
                     period = current.period,
                     buckets = current.buckets,
@@ -229,106 +240,122 @@ private fun TypeToggle(type: RecordType, available: Set<RecordType>, onSelect: (
 }
 
 private const val CRUMB_SEPARATOR = "›"
-private val CrumbPadding = 4.dp
 
 /**
- * `Всё время › 2026 › Октябрь`, the top bar's subtitle line: every level above the
- * current one is a link back to it. Always one line: where the labels don't fit
- * between the back arrow and the type toggle (a month in French or German), all
- * crumbs shrink by the same factor rather than wrap.
+ * `Всё время › 2026 › Октябрь`, right above the chart it steers: every level above
+ * the current one is a tonal button back to it, so going up a level reads as an
+ * action, not as a label; the current level is the same block without a background.
+ * Wraps to a second line where the labels don't fit (a month in French or German at
+ * a large font size).
  *
- * Each link's touch area is the full 48dp tall, but it counts in the layout only as one
- * line of text high, so the bar keeps its usual height (see [touchTargetOverLine]).
+ * Nothing moves when a level turns into a button or back: every crumb is a button-sized
+ * block with the button's padding and text style, only its colours change (animated).
+ * Deeper levels slide in and out instead of popping up.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Breadcrumbs(period: StatsPeriod, onSelect: (StatsPeriod) -> Unit, modifier: Modifier = Modifier) {
     val locale = rememberFormatLocale()
-    val allTime = stringResource(R.string.stats_all_time)
-    val crumbs = buildList {
-        add(allTime to StatsPeriod.AllTime)
-        when (period) {
-            StatsPeriod.AllTime -> Unit
-            is StatsPeriod.Year -> add(period.year.toString() to period)
-            is StatsPeriod.Month -> {
-                add(period.year.toString() to StatsPeriod.Year(period.year))
-                add(monthName(period.month, locale) to period)
-            }
-        }
+    val year = when (period) {
+        StatsPeriod.AllTime -> null
+        is StatsPeriod.Year -> period.year
+        is StatsPeriod.Month -> period.year
     }
-    // The record list's subtitle size, so the two bars side by side read alike.
-    val linkStyle = MaterialTheme.typography.bodySmall
-    val currentStyle = linkStyle.copy(fontWeight = FontWeight.SemiBold)
-    val measurer = rememberTextMeasurer()
-    BoxWithConstraints(modifier = modifier.testTag("breadcrumbs")) {
-        val density = LocalDensity.current
-        val scale = remember(crumbs, constraints.maxWidth, linkStyle, density) {
-            val textWidth = crumbs.withIndex().sumOf { (index, crumb) ->
-                measurer.measure(crumb.first, if (index == crumbs.lastIndex) currentStyle else linkStyle).size.width
-            } + (crumbs.size - 1) * measurer.measure(CRUMB_SEPARATOR, linkStyle).size.width
-            val paddingWidth = with(density) { (CrumbPadding * 2).roundToPx() } * crumbs.size
-            val fit = (constraints.maxWidth - paddingWidth).toFloat() / textWidth
-            // A little short of the exact fit: glyph widths don't scale perfectly linearly.
-            if (fit >= 1f) 1f else fit * 0.97f
+    val month = (period as? StatsPeriod.Month)?.month
+    // A level sliding out still shows what it was, not a blank.
+    var lastYear by remember { mutableStateOf(year) }
+    var lastMonth by remember { mutableStateOf(month) }
+    if (year != null) lastYear = year
+    if (month != null) lastMonth = month
+    FlowRow(
+        modifier = modifier.testTag("breadcrumbs"),
+        itemVerticalAlignment = Alignment.CenterVertically,
+        // Room for the touch targets' overhang between wrapped lines.
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Crumb(
+            label = stringResource(R.string.stats_all_time),
+            isCurrent = period == StatsPeriod.AllTime,
+            onClick = { onSelect(StatsPeriod.AllTime) },
+        )
+        CrumbLevel(visible = year != null) {
+            val shownYear = checkNotNull(year ?: lastYear)
+            Crumb(
+                label = shownYear.toString(),
+                isCurrent = period is StatsPeriod.Year,
+                onClick = { onSelect(StatsPeriod.Year(shownYear)) },
+            )
         }
-        val scaled = { style: TextStyle -> style.copy(fontSize = style.fontSize * scale) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            crumbs.forEachIndexed { index, (label, target) ->
-                if (index > 0) {
-                    Text(CRUMB_SEPARATOR, style = scaled(linkStyle), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                if (index == crumbs.lastIndex) {
-                    Text(
-                        label,
-                        style = scaled(currentStyle),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier.padding(horizontal = CrumbPadding),
-                    )
-                } else {
-                    // A bare clickable label, not a TextButton: its 58dp minimum width
-                    // and wide padding would push the current crumb off the line.
-                    val style = scaled(linkStyle)
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .touchTargetOverLine(style)
-                            .clip(MaterialTheme.shapes.small)
-                            .clickable(role = Role.Button) { onSelect(target) }
-                            .heightIn(min = MinTouchTarget),
-                    ) {
-                        Text(
-                            label,
-                            style = style,
-                            color = MaterialTheme.colorScheme.primary,
-                            maxLines = 1,
-                            softWrap = false,
-                            modifier = Modifier.padding(horizontal = CrumbPadding),
-                        )
-                    }
-                }
-            }
+        CrumbLevel(visible = month != null) {
+            Crumb(
+                label = monthName(checkNotNull(month ?: lastMonth), locale),
+                isCurrent = true,
+                onClick = {},
+            )
         }
     }
 }
 
-private val MinTouchTarget = 48.dp
+/** A level below "all time": the separator and its crumb, sliding in and out together. */
+@Composable
+private fun CrumbLevel(visible: Boolean, content: @Composable () -> Unit) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
+        exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                CRUMB_SEPARATOR,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 2.dp),
+            )
+            content()
+        }
+    }
+}
+
+/** Shorter than a button's 40dp: a crumb is one line of a label, not a call to action. */
+private val CrumbHeight = 32.dp
 
 /**
- * Lays out a tall touch target as if it were one line of [style] text high, centred on
- * that line: the rest of it overhangs above and below without pushing anything apart.
- * Touches aren't clipped to the parent's bounds in Compose, so the overhang still
- * takes taps, and accessibility tools see the full-size node.
+ * Lays out a touch target that's taller than its visible [height] as if it were only
+ * that tall, centred: the rest overhangs above and below without pushing anything
+ * apart. Touches aren't clipped to the parent's bounds in Compose, so the overhang
+ * still takes taps, and accessibility tools see the full-size node.
  */
+private fun Modifier.touchTargetOverhang(height: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0))
+    val reported = minOf(placeable.height, height.roundToPx())
+    layout(placeable.width, reported) {
+        placeable.place(0, (reported - placeable.height) / 2)
+    }
+}
+
 @Composable
-private fun Modifier.touchTargetOverLine(style: TextStyle): Modifier {
-    val lineHeight = with(LocalDensity.current) { style.lineHeight.roundToPx() }
-    return layout { measurable, constraints ->
-        val placeable = measurable.measure(constraints.copy(minHeight = 0))
-        val height = minOf(placeable.height, lineHeight)
-        layout(placeable.width, height) {
-            placeable.place(0, (height - placeable.height) / 2)
-        }
+private fun Crumb(label: String, isCurrent: Boolean, onClick: () -> Unit) {
+    val colors = ButtonDefaults.filledTonalButtonColors()
+    // Only the background's opacity animates: tweening to Color.Transparent (transparent
+    // black) would dim the tone on the way and flash dark at the start.
+    val containerAlpha by animateFloatAsState(if (isCurrent) 0f else 1f, label = "crumbContainer")
+    val container = colors.containerColor.copy(alpha = colors.containerColor.alpha * containerAlpha)
+    val content by animateColorAsState(
+        if (isCurrent) MaterialTheme.colorScheme.onSurface else colors.contentColor,
+        label = "crumbContent",
+    )
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .touchTargetOverhang(CrumbHeight)
+            .minimumInteractiveComponentSize()
+            .heightIn(min = CrumbHeight)
+            .clip(ButtonDefaults.filledTonalShape)
+            .background(container)
+            .then(if (isCurrent) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
+            .padding(horizontal = 12.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelLarge, color = content, maxLines = 1)
     }
 }
 
@@ -400,14 +427,35 @@ private fun TopsBlock(title: String, tops: TagTops) {
         modifier = Modifier.padding(top = 8.dp),
     )
     val locale = rememberFormatLocale()
-    Text(stringResource(R.string.stats_most_often, tops.byCount.joinToString { "${it.tag.name} (${it.recordCount})" }))
-    Text(
-        stringResource(
-            R.string.stats_most_amount,
-            tops.byAmount.joinToString { "${it.tag.name} (${formatAmount(it.amountCents, locale)})" },
-        ),
+    TopLine(R.string.stats_most_often, tops.byCount.joinToString { "${it.tag.name} (${it.recordCount})" })
+    TopLine(
+        R.string.stats_most_amount,
+        tops.byAmount.joinToString { "${it.tag.name} (${formatAmount(it.amountCents, locale)})" },
     )
 }
+
+/**
+ * "**Most often:** Food (12), …": the caption — whatever the translation puts before the
+ * list, colon included — in bold. Found by formatting with a marker rather than by
+ * splitting at ':', which French writes after a space.
+ */
+@Composable
+private fun TopLine(@StringRes template: Int, list: String) {
+    val marked = stringResource(template, TOP_LIST_MARKER)
+    val at = marked.indexOf(TOP_LIST_MARKER)
+    val caption = marked.substring(0, at)
+    val bold = caption.trimEnd()
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(bold) }
+            append(caption.substring(bold.length))
+            append(list)
+            append(marked.substring(at + TOP_LIST_MARKER.length))
+        },
+    )
+}
+
+private const val TOP_LIST_MARKER = "\u0000"
 
 /** A compact pill showing the current choice; a tap opens the picker over the screen. */
 @Composable
