@@ -261,7 +261,7 @@
     </string-array>
     <string name="faq_export_q">How do I save data to a file?</string>
     <string-array name="faq_export_a">
-        <item>To save all trackers, open the “⋮” menu on the main screen and choose “Save all to file” or “Share all”. To save a single tracker, use “Save to file” or “Share” in the “⋮” menu on the tracker screen.</item>
+        <item>To save all trackers, open the “⋮” menu on the main screen and choose “Save all to file” or “Share all”. To save a single tracker, choose “Save to file” in the “⋮” menu of its row on the main screen, or use “Save to file” or “Share” in the “⋮” menu on the tracker screen.</item>
         <item>The data is saved to a JSON file, which can be kept as a backup or used to move the data to another device.</item>
     </string-array>
     <string name="faq_import_q">How do I load data from a file?</string>

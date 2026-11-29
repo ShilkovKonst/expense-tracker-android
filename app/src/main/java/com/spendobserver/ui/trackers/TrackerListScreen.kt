@@ -244,6 +244,7 @@ fun TrackerListScreen(
                         onClick = { onTrackerClick(tracker) },
                         onStatsClick = { onStatsClick(tracker) },
                         onEditClick = { onEditTrackerClick(tracker) },
+                        onSaveClick = { exportActions.save(ExportScope.One(tracker.id, tracker.title)) },
                         onDeleteClick = { trackerToDelete = tracker },
                     )
                 }
@@ -314,6 +315,7 @@ private fun TrackerRow(
     onClick: () -> Unit,
     onStatsClick: () -> Unit,
     onEditClick: () -> Unit,
+    onSaveClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
     // Each row keeps its own open/closed flag; LazyColumn keys rows by tracker id, so it stays with its tracker.
@@ -359,6 +361,8 @@ private fun TrackerRow(
                     )
                     item(stringResource(R.string.menu_stats), "statsTrackerItem", action = onStatsClick)
                     item(stringResource(R.string.menu_settings), "editTrackerItem", action = onEditClick)
+                    HorizontalDivider()
+                    item(stringResource(R.string.menu_save_to_file), "exportSaveItem", action = onSaveClick)
                     HorizontalDivider()
                     item(stringResource(R.string.action_delete), "deleteTrackerItem", destructive = true, action = onDeleteClick)
                 }

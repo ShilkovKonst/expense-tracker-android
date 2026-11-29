@@ -1,8 +1,10 @@
 package com.spendobserver.ui.trackers
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -173,6 +175,19 @@ class TrackerListScreenTest {
         composeRule.waitForIdle()
 
         assertEquals("Family", clicked?.title)
+    }
+
+    /** Only that it's offered: a tap opens the system's create-document screen, outside the app. */
+    @Test
+    fun rowMenu_offersSaveToFile() {
+        setContent()
+        createTracker("Family")
+
+        openRowMenu("Family")
+
+        composeRule.onNodeWithTag("exportSaveItem-Family")
+            .assertIsDisplayed()
+            .assertTextEquals(string(R.string.menu_save_to_file))
     }
 
     @Test

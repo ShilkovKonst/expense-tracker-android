@@ -265,7 +265,7 @@
     </string-array>
     <string name="faq_export_q">Comment enregistrer les données dans un fichier ?</string>
     <string-array name="faq_export_a">
-        <item>Pour enregistrer tous les trackers, ouvrez le menu « ⋮ » de l’écran principal et choisissez « Tout enregistrer dans un fichier » ou « Tout partager ». Pour enregistrer un seul tracker, utilisez « Enregistrer dans un fichier » ou « Partager » dans le menu « ⋮ » de l’écran du tracker.</item>
+        <item>Pour enregistrer tous les trackers, ouvrez le menu « ⋮ » de l’écran principal et choisissez « Tout enregistrer dans un fichier » ou « Tout partager ». Pour enregistrer un seul tracker, choisissez « Enregistrer dans un fichier » dans le menu « ⋮ » de sa ligne sur l’écran principal, ou utilisez « Enregistrer dans un fichier » ou « Partager » dans le menu « ⋮ » de l’écran du tracker.</item>
         <item>Les données sont enregistrées dans un fichier JSON, qui peut servir de sauvegarde ou permettre de transférer les données vers un autre appareil.</item>
     </string-array>
     <string name="faq_import_q">Comment charger des données depuis un fichier ?</string>

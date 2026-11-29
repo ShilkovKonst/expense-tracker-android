@@ -258,7 +258,7 @@
     </string-array>
     <string name="faq_export_q">Wie speichere ich Daten in einer Datei?</string>
     <string-array name="faq_export_a">
-        <item>Um alle Tracker zu speichern, öffnen Sie auf dem Hauptbildschirm das Menü „⋮“ und wählen Sie „Alles in Datei speichern“ oder „Alles teilen“. Um einen einzelnen Tracker zu speichern, verwenden Sie „In Datei speichern“ oder „Teilen“ im Menü „⋮“ auf dem Bildschirm des Trackers.</item>
+        <item>Um alle Tracker zu speichern, öffnen Sie auf dem Hauptbildschirm das Menü „⋮“ und wählen Sie „Alles in Datei speichern“ oder „Alles teilen“. Um einen einzelnen Tracker zu speichern, wählen Sie „In Datei speichern“ im Menü „⋮“ seiner Zeile auf dem Hauptbildschirm oder verwenden Sie „In Datei speichern“ oder „Teilen“ im Menü „⋮“ auf dem Bildschirm des Trackers.</item>
         <item>Die Daten werden in einer JSON-Datei gespeichert, die als Sicherung aufbewahrt oder zum Übertragen der Daten auf ein anderes Gerät verwendet werden kann.</item>
     </string-array>
     <string name="faq_import_q">Wie lade ich Daten aus einer Datei?</string>
