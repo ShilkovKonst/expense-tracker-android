@@ -19,8 +19,10 @@ import com.spendobserver.domain.record.PartDraft
 import com.spendobserver.domain.record.mergeSameTags
 import com.spendobserver.domain.summary.AmountTotals
 import com.spendobserver.domain.summary.TrackerStats
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 /**
  * Builds the Room-backed [RecordRepository]. A factory function named like
@@ -43,8 +45,9 @@ class RoomRecordRepository(
     private val tagDao: TagDao,
 ) : RecordRepository {
 
+    /** Mapped off the collector's thread: Room only queries in the background, and this walks every record. */
     override fun observeAll(trackerId: Long): Flow<List<Record>> =
-        recordDao.observeAll(trackerId).map { list -> list.map { it.toDomain() } }
+        recordDao.observeAll(trackerId).map { list -> withContext(Dispatchers.Default) { list.map { it.toDomain() } } }
 
     override suspend fun getAll(trackerId: Long): List<Record> =
         recordDao.getAll(trackerId).map { it.toDomain() }
@@ -87,11 +90,12 @@ class RoomRecordRepository(
 
     /**
      * Deletes [tag] and merges the parts this leaves with identical tags, in
-     * one transaction: amounts and record totals stay as they were.
+     * one transaction: amounts and record totals stay as they were. Only split
+     * records are looked through; a single part has nothing to merge with.
      */
     override suspend fun deleteTag(tag: Tag) {
         db.withTransaction {
-            val recordIds = recordPartDao.getRecordIdsWithTag(tag.id)
+            val recordIds = recordPartDao.getSplitRecordIdsWithTag(tag.id)
             tagDao.delete(tag.toEntity())
             for (recordId in recordIds) {
                 val saved = recordDao.getWithPartsById(recordId)?.toDomain() ?: continue

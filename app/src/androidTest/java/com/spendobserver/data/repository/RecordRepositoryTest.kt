@@ -139,6 +139,15 @@ class RecordRepositoryTest {
     }
 
     @Test
+    fun getSplitRecordIdsWithTag_skipsSinglePartRecords_andOtherTags() = runBlocking {
+        val split = repository.insertRecord(record(), emptySet(), listOf(PartDraft(1, setOf(alcoholId)), PartDraft(2, setOf(alcoholId, groceriesId))))
+        repository.insertRecord(record(), emptySet(), listOf(PartDraft(3, setOf(alcoholId))))
+        repository.insertRecord(record(), emptySet(), listOf(PartDraft(4, setOf(groceriesId)), PartDraft(5, emptySet())))
+
+        assertEquals(listOf(split), db.recordPartDao().getSplitRecordIdsWithTag(alcoholId))
+    }
+
+    @Test
     fun updateRecord_replacesGlobalTagsAndAllParts() = runBlocking {
         val id = repository.insertRecord(
             record(),

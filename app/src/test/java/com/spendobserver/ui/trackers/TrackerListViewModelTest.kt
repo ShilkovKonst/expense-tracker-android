@@ -78,6 +78,24 @@ class TrackerListViewModelTest {
     }
 
     @Test
+    fun createTracker_tappedTwiceBeforeTheFirstFinishes_createsOneTracker_withoutAnError() = runTest(dispatcher) {
+        viewModel.trackers.onEach { }.launchIn(backgroundScope)
+        var createdCount = 0
+
+        repeat(2) { viewModel.createTracker("Family") { createdCount++ } }
+        advanceUntilIdle()
+
+        assertEquals(1, createdCount)
+        assertEquals(1, viewModel.trackers.value.size)
+        assertNull(viewModel.createError.value)
+
+        // Not blocked for good.
+        viewModel.createTracker("Work")
+        advanceUntilIdle()
+        assertEquals(2, viewModel.trackers.value.size)
+    }
+
+    @Test
     fun createTracker_onlyInvisibleCharacters_isRefusedAsEmpty() = runTest(dispatcher) {
         viewModel.trackers.onEach { }.launchIn(backgroundScope)
 

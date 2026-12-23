@@ -81,27 +81,36 @@ class TrackerListViewModel(
         _createError.value = null
     }
 
+    /** A second tap must not find the name taken by the first: the error would greet the next new tracker. */
+    private var isCreating = false
+
     /**
      * Creates a tracker unless its name — compared after [trimInvisible] —
      * is empty or already taken; then [createError] explains why instead.
      * [onCreated] gets the new tracker's id, so the screen can open it.
      */
     fun createTracker(title: String, onCreated: (Long) -> Unit = {}) {
+        if (isCreating) return
+        isCreating = true
         val normalized = title.trimInvisible()
         viewModelScope.launch {
-            trackerRepository.titleError(normalized)?.let {
-                _createError.value = it
-                return@launch
-            }
-            val now = System.currentTimeMillis()
-            // A name clash stays in the dialog; any other refusal is reported over it, which stays open.
-            reportingWriteFailure {
-                catchingTitleClash {
-                    trackerRepository.insertTracker(Tracker(title = normalized, createdAt = now, updatedAt = now))
-                }.onSuccess { id ->
-                    _createError.value = null
-                    onCreated(id)
-                }.onFailure { _createError.value = NameError.TAKEN }
+            try {
+                trackerRepository.titleError(normalized)?.let {
+                    _createError.value = it
+                    return@launch
+                }
+                val now = System.currentTimeMillis()
+                // A name clash stays in the dialog; any other refusal is reported over it, which stays open.
+                reportingWriteFailure {
+                    catchingTitleClash {
+                        trackerRepository.insertTracker(Tracker(title = normalized, createdAt = now, updatedAt = now))
+                    }.onSuccess { id ->
+                        _createError.value = null
+                        onCreated(id)
+                    }.onFailure { _createError.value = NameError.TAKEN }
+                }
+            } finally {
+                isCreating = false
             }
         }
     }

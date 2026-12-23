@@ -25,11 +25,13 @@ interface RecordPartDao {
     @Query("DELETE FROM record_parts WHERE recordId = :recordId")
     suspend fun deleteForRecord(recordId: Long)
 
+    /** Records of two or more parts where at least one part has the tag. */
     @Query(
         "SELECT DISTINCT p.recordId FROM record_part_tags pt " +
-            "JOIN record_parts p ON p.id = pt.partId WHERE pt.tagId = :tagId",
+            "JOIN record_parts p ON p.id = pt.partId WHERE pt.tagId = :tagId " +
+            "AND (SELECT COUNT(*) FROM record_parts other WHERE other.recordId = p.recordId) > 1",
     )
-    suspend fun getRecordIdsWithTag(tagId: Long): List<Long>
+    suspend fun getSplitRecordIdsWithTag(tagId: Long): List<Long>
 
     @Query("SELECT * FROM record_parts WHERE recordId = :recordId ORDER BY position ASC")
     suspend fun getForRecord(recordId: Long): List<RecordPartEntity>
