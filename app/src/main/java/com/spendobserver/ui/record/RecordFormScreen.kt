@@ -74,6 +74,7 @@ import com.spendobserver.domain.record.PartInput
 import com.spendobserver.domain.record.PartsError
 import com.spendobserver.domain.record.PartsEvaluation
 import com.spendobserver.domain.summary.formatCents
+import com.spendobserver.domain.text.MAX_DESCRIPTION_LENGTH
 import com.spendobserver.domain.text.sortedForLocale
 import com.spendobserver.ui.common.AddChip
 import com.spendobserver.ui.common.AlwaysLabeledTextField
@@ -344,6 +345,7 @@ fun RecordFormScreen(
                     onValueChange = viewModel::setDescription,
                     label = stringResource(R.string.description_label),
                     placeholder = stringResource(R.string.description_placeholder),
+                    maxLength = MAX_DESCRIPTION_LENGTH,
                     modifier = Modifier.testTag("descriptionInput"),
                 )
             }

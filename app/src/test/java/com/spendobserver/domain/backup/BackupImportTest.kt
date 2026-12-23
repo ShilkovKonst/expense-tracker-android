@@ -1,6 +1,8 @@
 package com.spendobserver.domain.backup
 
 import com.spendobserver.domain.model.RecordType
+import com.spendobserver.domain.text.MAX_DESCRIPTION_LENGTH
+import com.spendobserver.domain.text.MAX_NAME_LENGTH
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.junit.Assert.assertEquals
@@ -216,5 +218,25 @@ class BackupImportTest {
         val json = """{"format": "spendobserver", "version": 1, "exportedAt": "x", "trackers": [$tracker, ${tracker.replace("Дом", " дом ")}]}"""
 
         assertEquals(BackupError.DuplicateTracker("дом"), failure(json))
+    }
+
+    @Test
+    fun textsOverTheLimit_areRefused_andQuotedShort() {
+        val longName = "a".repeat(MAX_NAME_LENGTH + 1)
+        val quoted = "a".repeat(MAX_NAME_LENGTH) + "…"
+        fun described(length: Int) =
+            file(records = """{"date": "2025-10-02", "type": "cost", "description": "${"b".repeat(length)}", "parts": [{"amount": 1}]}""")
+
+        assertEquals(
+            BackupError.Invalid(BackupLocation(trackerTitle = quoted, trackerNumber = 1), BackupIssue.TitleTooLong),
+            failure(file().replace("домашний", longName)),
+        )
+        assertEquals(
+            BackupError.Invalid(inTracker, BackupIssue.TagNameTooLong(quoted)),
+            failure(file(tags = """{"name": "$longName", "global": true}""")),
+        )
+        assertEquals(BackupError.Invalid(inRecord, BackupIssue.DescriptionTooLong), failure(described(MAX_DESCRIPTION_LENGTH + 1)))
+        assertEquals(1, success(described(MAX_DESCRIPTION_LENGTH)).trackers.size)
+        assertEquals(1, success(file().replace("домашний", longName.dropLast(1))).trackers.size)
     }
 }

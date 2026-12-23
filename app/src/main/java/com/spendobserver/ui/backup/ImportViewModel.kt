@@ -50,11 +50,12 @@ class ImportViewModel(
     private val _state = MutableStateFlow<ImportState>(ImportState.Idle)
     val state: StateFlow<ImportState> = _state.asStateFlow()
 
-    fun onFileLoaded(text: String?) {
-        if (text == null) {
-            _state.value = ImportState.Failed(ImportFailure.Unreadable)
-            return
-        }
+    /** The picked file gave no text to parse. */
+    fun onFileFailed(failure: ImportFailure) {
+        _state.value = ImportState.Failed(failure)
+    }
+
+    fun onFileLoaded(text: String) {
         _state.value = ImportState.Working
         viewModelScope.launch {
             _state.value = when (val result = withContext(defaultDispatcher) { parseBackup(text) }) {

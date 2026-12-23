@@ -9,6 +9,13 @@ const val BACKUP_FORMAT = "spendobserver"
 const val BACKUP_VERSION = 1
 
 /**
+ * The largest file an import reads, 20 MB; an export keeps within it as long as it can
+ * (see [encodeBackup]). Tens of thousands of records fit; a video picked by mistake
+ * doesn't, and must not fill the memory.
+ */
+const val MAX_BACKUP_BYTES = 20 * 1024 * 1024
+
+/**
  * The export/import file, field for field (README "Формат файла экспорта").
  *
  * These classes mirror the JSON as it comes, untrusted: dates, the record
@@ -68,4 +75,16 @@ val BackupJson = Json {
     prettyPrint = true
     ignoreUnknownKeys = true
     encodeDefaults = true
+}
+
+/** The same format without the spaces and line breaks, which are more than half of a [BackupJson] file. */
+private val CompactBackupJson = Json(BackupJson) { prettyPrint = false }
+
+/**
+ * The file's bytes: readable while that fits [maxBytes], compact beyond. A compact
+ * file can still be larger — nothing is ever left out — and then an import refuses it.
+ */
+fun encodeBackup(file: BackupFile, maxBytes: Int): ByteArray {
+    val readable = encodeBackup(file).encodeToByteArray()
+    return if (readable.size <= maxBytes) readable else CompactBackupJson.encodeToString(file).encodeToByteArray()
 }

@@ -60,6 +60,9 @@
 
     <!-- Export -->
     <string name="export_saved">Fichier enregistré</string>
+    <string name="export_oversized_title">Fichier trop volumineux pour l’importation</string>
+    <string name="export_oversized_all">Le fichier contient toutes vos données, mais il dépasse 20 Mo et l’application ne pourra pas l’importer. Enregistrez plutôt les trackers un par un : « %1$s » dans le menu « ⋮ » de la ligne d’un tracker.</string>
+    <string name="export_oversized_one">Le fichier contient toutes les données du tracker, mais il dépasse 20 Mo et l’application ne pourra pas l’importer. Des descriptions plus courtes réduiraient sa taille.</string>
     <string name="export_save_failed">Impossible d’enregistrer le fichier</string>
     <string name="write_failed">Impossible d’enregistrer les modifications. Vérifiez qu’il reste de l’espace libre sur l’appareil, puis réessayez.</string>
     <string name="export_prepare_failed">Impossible de préparer le fichier</string>
@@ -176,6 +179,7 @@
     <string name="import_copy_note">Sera ajouté sous le nom « %1$s »</string>
     <string name="import_replace_note">« %1$s » et toutes ses opérations seront supprimés</string>
     <string name="import_error_unreadable">Impossible de lire le fichier</string>
+    <string name="import_error_too_large">Le fichier est trop volumineux pour un fichier SpendObserver</string>
     <string name="import_error_write">Impossible d’importer</string>
     <string name="import_error_damaged">Le fichier est endommagé ou n’est pas un fichier SpendObserver</string>
     <string name="import_error_not_spendobserver">Ce n’est pas un fichier SpendObserver</string>
@@ -188,8 +192,11 @@
     <string name="import_where_record">%1$s, opération du %2$s</string>
     <string name="import_where_part">%1$s, partie %2$d</string>
     <string name="import_issue_empty_title">nom vide</string>
+    <string name="import_issue_title_too_long">le nom dépasse %1$d caractères</string>
     <string name="import_issue_bad_created_at">date de création non valide « %1$s »</string>
     <string name="import_issue_empty_tag_name">une étiquette au nom vide</string>
+    <string name="import_issue_tag_name_too_long">le nom de l’étiquette « %1$s » dépasse %2$d caractères</string>
+    <string name="import_issue_description_too_long">la description dépasse %1$d caractères</string>
     <string name="import_issue_duplicate_tag">l’étiquette « %1$s » est déclarée deux fois</string>
     <string name="import_issue_bad_record_date">date d’opération non valide « %1$s »</string>
     <string name="import_issue_unknown_type">type inconnu « %1$s »</string>

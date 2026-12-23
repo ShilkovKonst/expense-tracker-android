@@ -29,29 +29,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.spendobserver.R
 import com.spendobserver.domain.backup.ClashResolution
+import com.spendobserver.domain.backup.MAX_BACKUP_BYTES
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Opens the system file picker; the chosen file's text (or null if it
- * couldn't be read) goes to [onText]. Any type is offered: file managers
+ * Opens the system file picker; the chosen file's text goes to [onText], or
+ * why there is none to [onFailure]. Any type is offered: file managers
  * label `.json` inconsistently, and the content check sorts it out anyway.
  */
 @Composable
-fun rememberImportLauncher(onText: (String?) -> Unit): () -> Unit {
+fun rememberImportLauncher(onText: (String) -> Unit, onFailure: (ImportFailure) -> Unit): () -> Unit {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val currentOnText by rememberUpdatedState(onText)
+    val currentOnFailure by rememberUpdatedState(onFailure)
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         // Detached from the composition: a turn of the phone while reading must not lose the chosen file.
         scope.launch(NonCancellable) {
-            val text = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openInputStream(uri)?.use { it.reader().readText() } }.getOrNull()
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val stream = context.contentResolver.openInputStream(uri) ?: error("Cannot open $uri")
+                    stream.use { it.readTextUpTo(MAX_BACKUP_BYTES) }
+                }
             }
-            currentOnText(text)
+            result
+                .onSuccess { text -> if (text != null) currentOnText(text) else currentOnFailure(ImportFailure.TooLarge) }
+                .onFailure { currentOnFailure(ImportFailure.Unreadable) }
         }
     }
     return { launcher.launch(arrayOf("*/*")) }

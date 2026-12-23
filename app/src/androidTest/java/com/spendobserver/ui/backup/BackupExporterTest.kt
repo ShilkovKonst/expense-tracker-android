@@ -78,7 +78,7 @@ class BackupExporterTest {
 
     @Test
     fun shareIntent_handsTheFileOverReadable() = runBlocking<Unit> {
-        val chooser = exporter.shareIntent(ExportScope.One(familyId, "Family"))
+        val chooser = exporter.shareIntent(ExportScope.One(familyId, "Family")).intent
 
         assertEquals(Intent.ACTION_CHOOSER, chooser.action)
         val send = IntentCompat.getParcelableExtra(chooser, Intent.EXTRA_INTENT, Intent::class.java)!!
@@ -97,5 +97,19 @@ class BackupExporterTest {
         assertTrue(result.isFailure)
         assertNull(backupAt(familyId))
         assertFalse(File(exportsDir, exportFileName(ExportScope.One(999, "Gone"))).exists())
+    }
+
+    @Test
+    fun fileOverTheLimit_isStillWrittenWhole_butReportedAsNotImportable() = runBlocking<Unit> {
+        val target = File(context.cacheDir, "saved.json")
+        val small = BackupExporter(context, BackupRepository(dbRule.db), maxBytes = 10)
+
+        assertFalse(small.saveTo(Uri.fromFile(target), ExportScope.All))
+        assertEquals(listOf("Family", "Work"), titlesIn(target.readText()).sorted())
+        assertFalse(small.shareIntent(ExportScope.All).importable)
+
+        assertTrue(exporter.saveTo(Uri.fromFile(target), ExportScope.All))
+        assertTrue(exporter.shareIntent(ExportScope.All).importable)
+        target.delete()
     }
 }

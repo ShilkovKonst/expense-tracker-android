@@ -41,6 +41,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.spendobserver.R
 import com.spendobserver.domain.model.Tag
+import com.spendobserver.domain.text.MAX_NAME_LENGTH
+import com.spendobserver.domain.text.limitedEdit
 import com.spendobserver.domain.text.sortedForLocale
 import com.spendobserver.data.repository.TagRepository
 import com.spendobserver.data.repository.TrackerRepository
@@ -118,7 +120,7 @@ fun TrackerEditScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         OutlinedTextField(
                             value = title,
-                            onValueChange = viewModel::setTitle,
+                            onValueChange = { viewModel.setTitle(limitedEdit(title, it, MAX_NAME_LENGTH)) },
                             label = { Text(stringResource(R.string.name_label)) },
                             singleLine = true,
                             isError = saveError != null,

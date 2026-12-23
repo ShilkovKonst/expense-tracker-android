@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.spendobserver.domain.text.limitedEdit
 
 /**
  * An [OutlinedTextField] whose [label] always sits on the border — even
@@ -38,6 +40,8 @@ import androidx.compose.ui.unit.dp
  * `labelPosition` only exists on the [androidx.compose.foundation.text.input.TextFieldState]
  * overload, so this keeps a state internally and syncs it both ways with
  * the plain [value]/[onValueChange] the rest of the form uses.
+ *
+ * Typing and pasting stop at [maxLength] chars (see [limitedEdit]).
  */
 @Composable
 fun AlwaysLabeledTextField(
@@ -45,6 +49,7 @@ fun AlwaysLabeledTextField(
     onValueChange: (String) -> Unit,
     label: String,
     placeholder: String,
+    maxLength: Int,
     modifier: Modifier = Modifier,
 ) {
     val state = rememberTextFieldState(value)
@@ -66,6 +71,13 @@ fun AlwaysLabeledTextField(
     }
     OutlinedTextField(
         state = state,
+        inputTransformation = remember(maxLength) {
+            InputTransformation {
+                val typed = asCharSequence().toString()
+                val limited = limitedEdit(originalText.toString(), typed, maxLength)
+                if (limited != typed) replace(0, length, limited)
+            }
+        },
         labelPosition = TextFieldLabelPosition.Attached(alwaysMinimize = true),
         label = { Text(label) },
         placeholder = { Text(placeholder) },

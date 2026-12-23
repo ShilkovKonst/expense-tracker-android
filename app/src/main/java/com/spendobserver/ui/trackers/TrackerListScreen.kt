@@ -60,8 +60,11 @@ import com.spendobserver.data.repository.RecordRepository
 import com.spendobserver.data.repository.TrackerRepository
 import com.spendobserver.data.settings.ThemeMode
 import com.spendobserver.domain.summary.TrackerStats
+import com.spendobserver.domain.text.MAX_NAME_LENGTH
+import com.spendobserver.domain.text.limitedEdit
 import com.spendobserver.domain.text.trimInvisible
 import com.spendobserver.ui.backup.ExportScope
+import com.spendobserver.ui.backup.ExportWarningDialog
 import com.spendobserver.ui.backup.ImportDialogs
 import com.spendobserver.ui.backup.ImportState
 import com.spendobserver.ui.backup.ImportViewModel
@@ -134,7 +137,7 @@ fun TrackerListScreen(
     val resources = LocalResources.current
     val showMessage: (String) -> Unit = { message -> scope.launch { snackbarHostState.showSnackbar(message) } }
     val exportActions = rememberExportActions(backupRepository, onMessage = showMessage)
-    val pickImportFile = rememberImportLauncher(onText = importViewModel::onFileLoaded)
+    val pickImportFile = rememberImportLauncher(onText = importViewModel::onFileLoaded, onFailure = importViewModel::onFileFailed)
 
     LaunchedEffect(importState) {
         val done = importState as? ImportState.Done ?: return@LaunchedEffect
@@ -284,6 +287,8 @@ fun TrackerListScreen(
         )
     }
 
+    ExportWarningDialog(exportActions)
+
     ImportDialogs(
         state = importState,
         onSetResolution = importViewModel::setResolution,
@@ -390,7 +395,7 @@ private fun TrackerTitleDialog(
             OutlinedTextField(
                 value = text,
                 onValueChange = {
-                    text = it
+                    text = limitedEdit(text, it, MAX_NAME_LENGTH)
                     onTextChange()
                 },
                 singleLine = true,

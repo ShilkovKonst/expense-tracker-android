@@ -57,6 +57,9 @@
 
     <!-- Export -->
     <string name="export_saved">Datei gespeichert</string>
+    <string name="export_oversized_title">Datei zu groß für den Import</string>
+    <string name="export_oversized_all">Die Datei enthält alle Ihre Daten, ist aber größer als 20 MB und kann von der App nicht importiert werden. Speichern Sie die Tracker stattdessen einzeln: „%1$s“ im Menü „⋮“ in der Zeile des Trackers.</string>
+    <string name="export_oversized_one">Die Datei enthält alle Daten des Trackers, ist aber größer als 20 MB und kann von der App nicht importiert werden. Kürzere Beschreibungen würden sie verkleinern.</string>
     <string name="export_save_failed">Die Datei konnte nicht gespeichert werden</string>
     <string name="write_failed">Die Änderungen konnten nicht gespeichert werden. Prüfen Sie, ob auf dem Gerät genug Speicher frei ist, und versuchen Sie es erneut.</string>
     <string name="export_prepare_failed">Die Datei konnte nicht vorbereitet werden</string>
@@ -169,6 +172,7 @@
     <string name="import_copy_note">Wird als „%1$s“ hinzugefügt</string>
     <string name="import_replace_note">„%1$s“ und alle seine Einträge werden gelöscht</string>
     <string name="import_error_unreadable">Die Datei konnte nicht gelesen werden</string>
+    <string name="import_error_too_large">Die Datei ist zu groß für eine SpendObserver-Datei</string>
     <string name="import_error_write">Der Import ist fehlgeschlagen</string>
     <string name="import_error_damaged">Die Datei ist beschädigt oder keine SpendObserver-Datei</string>
     <string name="import_error_not_spendobserver">Dies ist keine SpendObserver-Datei</string>
@@ -181,8 +185,11 @@
     <string name="import_where_record">%1$s, Eintrag vom %2$s</string>
     <string name="import_where_part">%1$s, Teil %2$d</string>
     <string name="import_issue_empty_title">leerer Name</string>
+    <string name="import_issue_title_too_long">der Name ist länger als %1$d Zeichen</string>
     <string name="import_issue_bad_created_at">ungültiges Erstellungsdatum „%1$s“</string>
     <string name="import_issue_empty_tag_name">ein Label mit leerem Namen</string>
+    <string name="import_issue_tag_name_too_long">der Name des Labels „%1$s“ ist länger als %2$d Zeichen</string>
+    <string name="import_issue_description_too_long">die Beschreibung ist länger als %1$d Zeichen</string>
     <string name="import_issue_duplicate_tag">das Label „%1$s“ ist zweimal angegeben</string>
     <string name="import_issue_bad_record_date">ungültiges Eintragsdatum „%1$s“</string>
     <string name="import_issue_unknown_type">unbekannter Typ „%1$s“</string>

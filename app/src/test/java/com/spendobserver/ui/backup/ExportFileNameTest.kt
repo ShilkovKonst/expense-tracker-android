@@ -28,4 +28,16 @@ class ExportFileNameTest {
     fun otherPunctuationAndSpaces_stay() {
         assertName("Дом & дача (2026)", exportFileName(ExportScope.One(1, "Дом & дача (2026)")))
     }
+
+    @Test
+    fun longTitle_isCutToWhatAFileSystemAllows_withoutSplittingACharacter() {
+        assertName("д".repeat(100), exportFileName(ExportScope.One(1, "д".repeat(300))))
+        // 1 + 49 * 4 = 197 bytes; a 50th emoji would make 201.
+        assertName("a" + "😀".repeat(49), exportFileName(ExportScope.One(1, "a" + "😀".repeat(100))))
+    }
+
+    @Test
+    fun controlCharacters_becomeUnderscores() {
+        assertName("a_b", exportFileName(ExportScope.One(1, "a\nb")))
+    }
 }

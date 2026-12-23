@@ -25,6 +25,7 @@ import com.spendobserver.domain.model.Tracker
 import com.spendobserver.data.repository.RecordRepository
 import com.spendobserver.data.repository.TagRepository
 import com.spendobserver.domain.record.PartDraft
+import com.spendobserver.domain.text.MAX_DESCRIPTION_LENGTH
 import com.spendobserver.testing.amount
 import com.spendobserver.testing.string
 import com.spendobserver.testing.waitFor
@@ -81,6 +82,21 @@ class RecordFormScreenTest {
                 onBackClick = {},
             )
         }
+    }
+
+    @Test
+    fun overlongDescription_isCutToTheLimit() {
+        setContent()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("amountInput").performTextInput("1")
+        composeRule.onNodeWithTag("descriptionInput").performTextInput("a".repeat(MAX_DESCRIPTION_LENGTH + 50))
+        composeRule.onNodeWithTag("descriptionInput").performTextInput("b")
+        composeRule.onNodeWithTag("saveButton").performClick()
+        composeRule.waitFor { savedCount == 1 }
+
+        val saved = runBlocking { recordRepository.observeAll(trackerId).first() }.single()
+        assertEquals("a".repeat(MAX_DESCRIPTION_LENGTH), saved.description)
     }
 
     @Test

@@ -58,7 +58,7 @@ class ImportViewModelTest {
         titles.forEach { trackers.insertTracker(Tracker(title = it, createdAt = 0, updatedAt = 0)) }
     }
 
-    private fun TestScope.loaded(text: String?): ImportState {
+    private fun TestScope.loaded(text: String): ImportState {
         viewModel.onFileLoaded(text)
         advanceUntilIdle()
         return viewModel.state.value
@@ -68,7 +68,9 @@ class ImportViewModelTest {
 
     @Test
     fun fileThatCouldNotBeRead_failsAsUnreadable() = runTest(dispatcher) {
-        assertEquals(ImportState.Failed(ImportFailure.Unreadable), loaded(null))
+        viewModel.onFileFailed(ImportFailure.Unreadable)
+
+        assertEquals(ImportState.Failed(ImportFailure.Unreadable), viewModel.state.value)
     }
 
     @Test

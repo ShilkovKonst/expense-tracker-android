@@ -81,6 +81,7 @@ import com.spendobserver.domain.summary.AmountTotals
 import com.spendobserver.domain.summary.MonthGroup
 import com.spendobserver.domain.summary.YearGroup
 import com.spendobserver.ui.backup.ExportScope
+import com.spendobserver.ui.backup.ExportWarningDialog
 import com.spendobserver.ui.backup.rememberExportActions
 import com.spendobserver.ui.common.DeleteTrackerDialog
 import com.spendobserver.ui.common.WriteFailedDialog
@@ -321,6 +322,7 @@ fun TrackerDetailScreen(
             onDismiss = { showDeleteTrackerDialog = false },
         )
     }
+    ExportWarningDialog(exportActions)
     if (writeFailed) WriteFailedDialog(onDismiss = viewModel::clearWriteFailed)
 }
 

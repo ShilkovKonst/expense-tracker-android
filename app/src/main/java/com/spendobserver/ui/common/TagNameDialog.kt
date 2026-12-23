@@ -14,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.spendobserver.R
+import com.spendobserver.domain.text.MAX_NAME_LENGTH
+import com.spendobserver.domain.text.limitedEdit
 import com.spendobserver.domain.text.trimInvisible
 
 /**
@@ -40,7 +42,7 @@ fun TagNameDialog(
             OutlinedTextField(
                 value = text,
                 onValueChange = {
-                    text = it
+                    text = limitedEdit(text, it, MAX_NAME_LENGTH)
                     onTextChange()
                 },
                 singleLine = true,

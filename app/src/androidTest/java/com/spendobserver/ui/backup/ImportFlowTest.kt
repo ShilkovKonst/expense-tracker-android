@@ -68,7 +68,7 @@ class ImportFlowTest {
     }
 
     /** Parsing runs off the main thread, which Compose's idling doesn't track — so wait for the text. */
-    private fun loadAndWaitFor(text: String?, expected: String) {
+    private fun loadAndWaitFor(text: String, expected: String) {
         composeRule.runOnIdle { viewModel.onFileLoaded(text) }
         composeRule.waitForText(expected)
     }
@@ -137,7 +137,8 @@ class ImportFlowTest {
 
     @Test
     fun unreadableFile_isReported() {
-        loadAndWaitFor(null, string(R.string.import_error_unreadable))
+        composeRule.runOnIdle { viewModel.onFileFailed(ImportFailure.Unreadable) }
+        composeRule.waitForText(string(R.string.import_error_unreadable))
     }
 
     @Test

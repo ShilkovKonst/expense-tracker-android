@@ -2,7 +2,10 @@ package com.spendobserver.domain.backup
 
 import com.spendobserver.domain.model.RecordType
 import com.spendobserver.domain.calculator.MAX_AMOUNT_CENTS
+import com.spendobserver.domain.text.MAX_DESCRIPTION_LENGTH
+import com.spendobserver.domain.text.MAX_NAME_LENGTH
 import com.spendobserver.domain.text.isSameNameAs
+import com.spendobserver.domain.text.takeWholeChars
 import com.spendobserver.domain.text.trimInvisible
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -62,8 +65,11 @@ data class BackupLocation(
 
 sealed interface BackupIssue {
     data object EmptyTitle : BackupIssue
+    data object TitleTooLong : BackupIssue
     data class BadCreatedAt(val value: String) : BackupIssue
     data object EmptyTagName : BackupIssue
+    data class TagNameTooLong(val name: String) : BackupIssue
+    data object DescriptionTooLong : BackupIssue
     data class DuplicateTag(val name: String) : BackupIssue
     data class BadRecordDate(val value: String) : BackupIssue
     data class UnknownType(val value: String) : BackupIssue
@@ -99,10 +105,13 @@ private fun fail(error: BackupError): Nothing = throw InvalidBackup(error)
 
 private fun fail(where: BackupLocation, issue: BackupIssue): Nothing = fail(BackupError.Invalid(where, issue))
 
+/** A bad value as the error message quotes it: the file may hold anything there, megabytes included. */
+private fun String.quoted(): String = if (length <= MAX_NAME_LENGTH) this else takeWholeChars(MAX_NAME_LENGTH) + "…"
+
 /**
  * Checks everything the database and the app's own forms would insist on,
  * so an import can't store what the app could never have produced:
- * names non-blank and unique ignoring case, global tags only on records and
+ * names non-blank, not too long and unique ignoring case, descriptions not too long, global tags only on records and
  * local ones only on parts, at most one global tag and at least one part per
  * record, amounts from 0 to [MAX_AMOUNT_CENTS]. Parts of one record with the same tags aren't
  * an error: files from older versions can hold them, so they're merged, the
@@ -127,15 +136,17 @@ fun validateBackup(file: BackupFile): BackupParseResult = try {
 
 private fun validateTracker(tracker: BackupTracker, index: Int): ImportedTracker {
     val title = tracker.title.trimInvisible()
-    val where = BackupLocation(trackerTitle = title.ifEmpty { null }, trackerNumber = index + 1)
+    val where = BackupLocation(trackerTitle = title.quoted().ifEmpty { null }, trackerNumber = index + 1)
     if (title.isEmpty()) fail(where, BackupIssue.EmptyTitle)
+    if (title.length > MAX_NAME_LENGTH) fail(where, BackupIssue.TitleTooLong)
 
     val createdAt = parseOrNull { LocalDateTime.parse(tracker.createdAt) }
-        ?: fail(where, BackupIssue.BadCreatedAt(tracker.createdAt))
+        ?: fail(where, BackupIssue.BadCreatedAt(tracker.createdAt.quoted()))
 
     val tags = tracker.tags.map { tag ->
         val name = tag.name.trimInvisible()
         if (name.isEmpty()) fail(where, BackupIssue.EmptyTagName)
+        if (name.length > MAX_NAME_LENGTH) fail(where, BackupIssue.TagNameTooLong(name.quoted()))
         ImportedTag(name, tag.global)
     }
     tags.forEachIndexed { i, tag ->
@@ -148,24 +159,27 @@ private fun validateTracker(tracker: BackupTracker, index: Int): ImportedTracker
 
 private fun validateRecord(record: BackupRecord, trackerWhere: BackupLocation, tags: List<ImportedTag>): ImportedRecord {
     val date = parseOrNull { LocalDate.parse(record.date) }?.takeIf { it.year in RECORD_YEARS }
-        ?: fail(trackerWhere, BackupIssue.BadRecordDate(record.date))
+        ?: fail(trackerWhere, BackupIssue.BadRecordDate(record.date.quoted()))
     val where = trackerWhere.copy(recordDate = record.date)
 
     val type = when (record.type) {
         "cost" -> RecordType.COST
         "income" -> RecordType.INCOME
-        else -> fail(where, BackupIssue.UnknownType(record.type))
+        else -> fail(where, BackupIssue.UnknownType(record.type.quoted()))
     }
 
     /** Resolves references to declared tags of one level; a repeated reference counts once. */
     fun resolve(names: List<String>, global: Boolean, owner: BackupLocation): List<String> =
         names.map { ref ->
-            val tag = tags.firstOrNull { it.name.isSameNameAs(ref) } ?: fail(owner, BackupIssue.UnknownTag(ref))
+            val tag = tags.firstOrNull { it.name.isSameNameAs(ref) } ?: fail(owner, BackupIssue.UnknownTag(ref.quoted()))
             if (tag.isGlobal != global) {
                 fail(owner, if (global) BackupIssue.TagNotGlobal(tag.name) else BackupIssue.TagIsGlobal(tag.name))
             }
             tag.name
         }.distinct()
+
+    val description = record.description?.trimInvisible()?.ifEmpty { null }
+    if (description != null && description.length > MAX_DESCRIPTION_LENGTH) fail(where, BackupIssue.DescriptionTooLong)
 
     val recordTags = resolve(record.tags, global = true, owner = where)
     if (recordTags.size > 1) fail(where, BackupIssue.SeveralGlobalTags)
@@ -183,7 +197,7 @@ private fun validateRecord(record: BackupRecord, trackerWhere: BackupLocation, t
         date = date,
         type = type,
         tagNames = recordTags,
-        description = record.description?.trimInvisible()?.ifEmpty { null },
+        description = description,
         parts = parts,
     )
 }

@@ -238,4 +238,14 @@ class RecordPartsTest {
             listOf(PartDraft(1, setOf(alcohol)), PartDraft(2, emptySet()), PartDraft(4, setOf(alcohol))).mergeSameTags(),
         )
     }
+
+    @Test
+    fun overlongExpression_leavesTheFieldAsItWas() {
+        val overlong = "1".repeat(MAX_EXPRESSION_LENGTH + 1)
+        val simple = PartsInput().setPartAmount(0, "5")
+        val split = simple.split()
+
+        assertEquals(simple, simple.setPartAmount(0, overlong))
+        assertEquals(split, split.setReceiptTotal(overlong))
+    }
 }

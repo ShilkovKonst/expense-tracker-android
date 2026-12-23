@@ -8,7 +8,9 @@ import com.spendobserver.testing.taggedRecord
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BackupExportTest {
@@ -68,5 +70,19 @@ class BackupExportTest {
         )
         val refund = tracker.records.single { it.type == RecordType.INCOME }
         assertEquals(listOf(ImportedPart(2700, emptyList())), refund.parts)
+    }
+
+    @Test
+    fun fileOverTheLimit_isWrittenCompact_withTheSameData() {
+        val file = buildBackup(listOf(snapshot), createdAt, zone)
+        val readable = encodeBackup(file).encodeToByteArray()
+
+        assertArrayEquals(readable, encodeBackup(file, maxBytes = readable.size))
+
+        val compact = encodeBackup(file, maxBytes = readable.size - 1)
+        assertTrue("${compact.size} of ${readable.size} bytes", compact.size < readable.size / 2)
+        assertEquals(parseBackup(readable.decodeToString()), parseBackup(compact.decodeToString()))
+        // Too large even so: still complete, never cut.
+        assertArrayEquals(compact, encodeBackup(file, maxBytes = 1))
     }
 }

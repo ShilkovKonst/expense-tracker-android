@@ -57,6 +57,9 @@
 
     <!-- Export -->
     <string name="export_saved">File saved</string>
+    <string name="export_oversized_title">The file is too large to import</string>
+    <string name="export_oversized_all">The file holds all your data, but it’s over 20 MB, and the app won’t be able to import it. Save the trackers one at a time instead: “%1$s” in the “⋮” menu of a tracker’s row.</string>
+    <string name="export_oversized_one">The file holds all the tracker’s data, but it’s over 20 MB, and the app won’t be able to import it. Shorter descriptions would make it smaller.</string>
     <string name="export_save_failed">Couldn’t save the file</string>
     <string name="write_failed">Couldn’t save the changes. Check that the device has free space and try again.</string>
     <string name="export_prepare_failed">Couldn’t prepare the file</string>
@@ -172,6 +175,7 @@
     <string name="import_replace_note">“%1$s” and all its records will be deleted</string>
     <!-- Import: why a file can't be imported. "import_error_at" joins a place (import_where_*) and a problem (import_issue_*). -->
     <string name="import_error_unreadable">Couldn’t read the file</string>
+    <string name="import_error_too_large">The file is too large for a SpendObserver file</string>
     <string name="import_error_write">Couldn’t import</string>
     <string name="import_error_damaged">The file is damaged or isn’t a SpendObserver file</string>
     <string name="import_error_not_spendobserver">This isn’t a SpendObserver file</string>
@@ -184,8 +188,11 @@
     <string name="import_where_record">%1$s, record of %2$s</string>
     <string name="import_where_part">%1$s, part %2$d</string>
     <string name="import_issue_empty_title">empty name</string>
+    <string name="import_issue_title_too_long">the name is longer than %1$d characters</string>
     <string name="import_issue_bad_created_at">invalid creation date “%1$s”</string>
     <string name="import_issue_empty_tag_name">a tag with an empty name</string>
+    <string name="import_issue_tag_name_too_long">the name of tag “%1$s” is longer than %2$d characters</string>
+    <string name="import_issue_description_too_long">the description is longer than %1$d characters</string>
     <string name="import_issue_duplicate_tag">tag “%1$s” is declared twice</string>
     <string name="import_issue_bad_record_date">invalid record date “%1$s”</string>
     <string name="import_issue_unknown_type">unknown type “%1$s”</string>

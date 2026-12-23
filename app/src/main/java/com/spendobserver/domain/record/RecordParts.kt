@@ -6,6 +6,9 @@ import com.spendobserver.domain.calculator.filterAmountInput
 import com.spendobserver.domain.summary.formatCents
 import kotlinx.serialization.Serializable
 
+/** The longest amount expression a field takes; a whole receipt added up item by item fits. */
+const val MAX_EXPRESSION_LENGTH = 500
+
 /** One part of a record as it's saved: an amount and its local tags. */
 data class PartDraft(val amountCents: Long, val tagIds: Set<Long>)
 
@@ -110,9 +113,13 @@ data class PartsInput(
         return copy(parts = parts.filterNot { it.id == id })
     }
 
-    /** [expression] is stored [filterAmountInput]-ed: a field only ever shows what the calculator accepts. */
+    /**
+     * [expression] is stored [filterAmountInput]-ed: a field only ever shows what the calculator accepts.
+     * One over [MAX_EXPRESSION_LENGTH] is ignored: cut short, it would be another amount.
+     */
     fun setPartAmount(id: Int, expression: String): PartsInput {
         val filtered = filterAmountInput(expression)
+        if (filtered.length > MAX_EXPRESSION_LENGTH) return this
         return copy(parts = parts.map { if (it.id == id) it.copy(amountExpression = filtered) else it })
     }
 
@@ -123,7 +130,11 @@ data class PartsInput(
     )
 
     /** Filtered like [setPartAmount]. */
-    fun setReceiptTotal(expression: String): PartsInput = copy(receiptTotalExpression = filterAmountInput(expression))
+    fun setReceiptTotal(expression: String): PartsInput {
+        val filtered = filterAmountInput(expression)
+        if (filtered.length > MAX_EXPRESSION_LENGTH) return this
+        return copy(receiptTotalExpression = filtered)
+    }
 
     /**
      * Drops the receipt total; the remainder part keeps the amount it was

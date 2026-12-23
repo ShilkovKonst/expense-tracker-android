@@ -61,6 +61,9 @@
 
     <!-- Export -->
     <string name="export_saved">Файл сохранён</string>
+    <string name="export_oversized_title">Файл слишком большой для импорта</string>
+    <string name="export_oversized_all">В файле все ваши данные, но он больше 20 МБ, и приложение не сможет его импортировать. Сохраните трекеры по одному: пункт «%1$s» в меню «⋮» строки трекера.</string>
+    <string name="export_oversized_one">В файле все данные трекера, но он больше 20 МБ, и приложение не сможет его импортировать. Уменьшить файл можно, сократив описания записей.</string>
     <string name="export_save_failed">Не удалось сохранить файл</string>
     <string name="write_failed">Не удалось сохранить изменения. Проверьте, есть ли свободное место на устройстве, и повторите.</string>
     <string name="export_prepare_failed">Не удалось подготовить файл</string>
@@ -183,6 +186,7 @@
     <string name="import_replace_note">«%1$s» и все его записи будут удалены</string>
     <!-- Import: why a file can't be imported. "import_error_at" joins a place (import_where_*) and a problem (import_issue_*). -->
     <string name="import_error_unreadable">Не удалось прочитать файл</string>
+    <string name="import_error_too_large">Файл слишком большой и не похож на файл SpendObserver</string>
     <string name="import_error_write">Не удалось импортировать</string>
     <string name="import_error_damaged">Файл повреждён или это не файл SpendObserver</string>
     <string name="import_error_not_spendobserver">Это не файл SpendObserver</string>
@@ -195,8 +199,11 @@
     <string name="import_where_record">%1$s, запись от %2$s</string>
     <string name="import_where_part">%1$s, часть %2$d</string>
     <string name="import_issue_empty_title">пустое название</string>
+    <string name="import_issue_title_too_long">название длиннее %1$d символов</string>
     <string name="import_issue_bad_created_at">неверная дата создания «%1$s»</string>
     <string name="import_issue_empty_tag_name">тег с пустым названием</string>
+    <string name="import_issue_tag_name_too_long">название тега «%1$s» длиннее %2$d символов</string>
+    <string name="import_issue_description_too_long">описание длиннее %1$d символов</string>
     <string name="import_issue_duplicate_tag">тег «%1$s» объявлен дважды</string>
     <string name="import_issue_bad_record_date">неверная дата записи «%1$s»</string>
     <string name="import_issue_unknown_type">неизвестный тип «%1$s»</string>
